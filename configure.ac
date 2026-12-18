@@ -302,6 +302,16 @@ AC_ARG_ENABLE(isisd,
   AS_HELP_STRING([--disable-isisd], [do not build isisd]))
 AC_ARG_ENABLE(pimd,
   AS_HELP_STRING([--disable-pimd], [do not build pimd]))
+AC_ARG_ENABLE(ipsecagent,
+  AS_HELP_STRING([--disable-ipsecagent], [do not build ipsecAgent daemon]))
+AC_ARG_WITH(strongswan,
+  AS_HELP_STRING([--with-strongswan=DIR], [strongSwan source/build tree (default /home/zrf/git/strongswan)]),
+  [STRONGSWAN_DIR=$withval],
+  [STRONGSWAN_DIR=/home/zrf/git/strongswan])
+AC_ARG_WITH(ipsecagent-headers,
+  AS_HELP_STRING([--with-ipsecagent-headers=DIR], [libstrongswan ipsecAgent headers (default /home/zrf/git/libstrongswan/ipsecAgent)]),
+  [IPSECAGENT_HEADERS_DIR=$withval],
+  [IPSECAGENT_HEADERS_DIR=/home/zrf/git/libstrongswan/ipsecAgent])
 AC_ARG_ENABLE(bgp-announce,
   AS_HELP_STRING([--disable-bgp-announce,], [turn off BGP route announcement]))
 AC_ARG_ENABLE(snmp,
@@ -1294,6 +1304,30 @@ case "${enable_pimd}" in
 esac
 AM_CONDITIONAL(PIMD, test "x$PIMD" = "xpimd")
 
+case "${enable_ipsecagent}" in
+  "no" ) IPSECAGENT="";;
+  *    ) IPSECAGENT="ipsecAgent";;
+esac
+AM_CONDITIONAL(IPSECAGENT, test "x$IPSECAGENT" = "xipsecAgent")
+
+if test "${enable_ipsecagent}" != "no"; then
+  if test ! -f "$STRONGSWAN_DIR/build/config.h"; then
+    AC_MSG_ERROR([strongSwan build/config.h not found under $STRONGSWAN_DIR; use --with-strongswan=DIR])
+  fi
+  if test ! -e "$STRONGSWAN_DIR/build/src/libstrongswan/.libs/libstrongswan.so"; then
+    AC_MSG_ERROR([libstrongswan not found under $STRONGSWAN_DIR; use --with-strongswan=DIR])
+  fi
+  if test ! -f "$IPSECAGENT_HEADERS_DIR/libvici.h"; then
+    AC_MSG_ERROR([libvici.h not found under $IPSECAGENT_HEADERS_DIR; use --with-ipsecagent-headers=DIR])
+  fi
+fi
+IPSECAGENT_STRONGSWAN_CONFIG="$STRONGSWAN_DIR/build/config.h"
+IPSECAGENT_CPPFLAGS="-I$IPSECAGENT_HEADERS_DIR -I$STRONGSWAN_DIR/src/libstrongswan"
+IPSECAGENT_LIBS="-L$STRONGSWAN_DIR/build/src/libstrongswan/.libs -lstrongswan -Wl,-rpath,$STRONGSWAN_DIR/build/src/libstrongswan/.libs"
+AC_SUBST(IPSECAGENT_STRONGSWAN_CONFIG)
+AC_SUBST(IPSECAGENT_CPPFLAGS)
+AC_SUBST(IPSECAGENT_LIBS)
+
 if test "${enable_bgp_announce}" = "no";then
   AC_DEFINE(DISABLE_BGP_ANNOUNCE,1,Disable BGP installation to zebra)
 else
@@ -1311,6 +1345,7 @@ AC_SUBST(NHRPD)
 AC_SUBST(WATCHQUAGGA)
 AC_SUBST(ISISD)
 AC_SUBST(PIMD)
+AC_SUBST(IPSECAGENT)
 AC_SUBST(SOLARIS)
 AC_SUBST(VTYSH)
 AC_SUBST(CURSES)
@@ -1618,6 +1653,7 @@ AC_DEFINE_UNQUOTED(PATH_NHRPD_PID, "$quagga_statedir/nhrpd.pid",nhrpd PID)
 AC_DEFINE_UNQUOTED(PATH_ISISD_PID, "$quagga_statedir/isisd.pid",isisd PID)
 AC_DEFINE_UNQUOTED(PATH_PIMD_PID, "$quagga_statedir/pimd.pid",pimd PID)
 AC_DEFINE_UNQUOTED(PATH_WATCHQUAGGA_PID, "$quagga_statedir/watchquagga.pid",watchquagga PID)
+AC_DEFINE_UNQUOTED(PATH_IPSECAGENT_PID, "$quagga_statedir/ipsecAgent.pid",ipsecAgent PID)
 AC_DEFINE_UNQUOTED(ZEBRA_SERV_PATH, "$quagga_statedir/zserv.api",zebra api socket)
 AC_DEFINE_UNQUOTED(ZEBRA_VTYSH_PATH, "$quagga_statedir/zebra.vty",zebra vty socket)
 AC_DEFINE_UNQUOTED(RIP_VTYSH_PATH, "$quagga_statedir/ripd.vty",rip vty socket)
@@ -1628,6 +1664,7 @@ AC_DEFINE_UNQUOTED(OSPF6_VTYSH_PATH, "$quagga_statedir/ospf6d.vty",ospf6d vty so
 AC_DEFINE_UNQUOTED(NHRP_VTYSH_PATH, "$quagga_statedir/nhrpd.vty",nhrpd vty socket)
 AC_DEFINE_UNQUOTED(ISIS_VTYSH_PATH, "$quagga_statedir/isisd.vty",isisd vty socket)
 AC_DEFINE_UNQUOTED(PIM_VTYSH_PATH, "$quagga_statedir/pimd.vty",pimd vty socket)
+AC_DEFINE_UNQUOTED(IPSECAGENT_VTYSH_PATH, "$quagga_statedir/ipsecAgent.vty",ipsecAgent vty socket)
 AC_DEFINE_UNQUOTED(DAEMON_VTY_DIR, "$quagga_statedir",daemon vty directory)
 
 dnl -------------------------------
@@ -1653,7 +1690,7 @@ AC_CONFIG_FILES([Makefile lib/Makefile qpb/Makefile zebra/Makefile ripd/Makefile
 	  ripngd/Makefile bgpd/Makefile ospfd/Makefile watchquagga/Makefile
 	  ospf6d/Makefile isisd/Makefile vtysh/Makefile
 	  doc/Makefile ospfclient/Makefile tests/Makefile m4/Makefile
-	  pimd/Makefile nhrpd/Makefile
+	  pimd/Makefile nhrpd/Makefile ipsecAgent/Makefile
 	  redhat/Makefile
 	  pkgsrc/Makefile
 	  fpm/Makefile

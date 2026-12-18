@@ -111,6 +111,11 @@ enum node_type
   VTY_NODE,			/* Vty node. */
   LINK_PARAMS_NODE,		/* Link-parameters node */
   ZEBRA_IF_DEFAULTS_NODE,	/* If defaults dummy node */
+  IKE_SHARED_KEY_NODE,
+  IKE_SA_PROPOSAL_NODE,
+  IPSEC_SA_PROPOSAL_NODE,
+  IKE_PEER_NODE,
+  IKE_CHILD_NODE,
 };
 
 /* Node which has some commands and prompt string and configuration

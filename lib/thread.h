@@ -248,6 +248,6 @@ extern struct timeval recent_time;
 extern struct timeval recent_relative_time (void);
 
 /* only for use in logging functions! */
-extern struct thread *thread_current;
+extern struct thread *quagga_thread_current;
 
 #endif /* _ZEBRA_THREAD_H */

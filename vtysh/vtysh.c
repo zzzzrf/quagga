@@ -61,6 +61,7 @@ struct vtysh_client
   { .fd = -1, .name = "isisd", .flag = VTYSH_ISISD, .path = ISIS_VTYSH_PATH},
   { .fd = -1, .name = "pimd", .flag = VTYSH_PIMD, .path = PIM_VTYSH_PATH},
   { .fd = -1, .name = "nhrpd", .flag = VTYSH_NHRPD, .path = NHRP_VTYSH_PATH},
+  { .fd = -1, .name = "ipsecAgent", .flag = VTYSH_IPSECAGENT, .path = IPSECAGENT_VTYSH_PATH},
 };
 
 
@@ -785,6 +786,36 @@ struct cmd_node link_params_node =
   "%s(config-link-params)# ",
 };
 
+static struct cmd_node ike_shared_key_node =
+{
+  IKE_SHARED_KEY_NODE,
+  "%s(ike-shared-key)# ",
+};
+
+static struct cmd_node proposal_node =
+{
+  IKE_SA_PROPOSAL_NODE,
+  "%s(sa-proposal)# ",
+};
+
+static struct cmd_node ipsec_proposal_node =
+{
+  IPSEC_SA_PROPOSAL_NODE,
+  "%s(ipsec-sa-proposal)# ",
+};
+
+static struct cmd_node ike_peer_node =
+{
+  IKE_PEER_NODE,
+  "%s(ike-peer)# ",
+};
+
+static struct cmd_node ike_child_node =
+{
+  IKE_CHILD_NODE,
+  "%s(ike-child)# ",
+};
+
 /* Defined in lib/vty.c */
 extern struct cmd_node vty_node;
 
@@ -1135,6 +1166,10 @@ vtysh_exit (struct vty *vty)
     case RMAP_NODE:
     case VTY_NODE:
     case KEYCHAIN_NODE:
+	case IKE_SHARED_KEY_NODE:
+	case IKE_SA_PROPOSAL_NODE:
+	case IPSEC_SA_PROPOSAL_NODE:
+	case IKE_PEER_NODE:
       vtysh_execute("end");
       vtysh_execute("configure terminal");
       vty->node = CONFIG_NODE;
@@ -1154,6 +1189,9 @@ vtysh_exit (struct vty *vty)
       break;
     case LINK_PARAMS_NODE:
       vty->node = INTERFACE_NODE;
+      break;
+    case IKE_CHILD_NODE:
+      vty->node = IKE_PEER_NODE;
       break;
     default:
       break;
@@ -2436,6 +2474,80 @@ DEFUN (vtysh_start_zsh,
   return CMD_SUCCESS;
 }
 
+DEFUNSH (VTYSH_IPSECAGENT,
+         ike_shared_key,
+         ike_shared_key_cmd,
+         "ike-shared-key WORD",
+         "Configure IKE shared key\n"
+         "Shared key name\n")
+{
+  vty->node = IKE_SHARED_KEY_NODE;
+  return CMD_SUCCESS;
+}
+
+DEFUNSH (VTYSH_IPSECAGENT,
+         vtysh_exit_ipsecagent,
+         vtysh_exit_ipsecagent_cmd,
+         "exit",
+         "Exit current mode and down to previous mode\n")
+{
+  return vtysh_exit (vty);
+}
+
+ALIAS_SH (VTYSH_IPSECAGENT,
+          vtysh_exit_ipsecagent,
+          vtysh_quit_ipsecagent_cmd,
+          "quit",
+          "Exit current mode and down to previous mode\n")
+
+DEFUNSH (VTYSH_IPSECAGENT,
+		ike_sa_proposal,
+		ike_sa_proposal_cmd,
+		"ike proposal <1-99>",
+		"Configure IKE SA proposal\n"
+		"IKE SA proposal\n"
+		"Proposal number\n")
+{
+	vty->node = IKE_SA_PROPOSAL_NODE;
+	return CMD_SUCCESS;
+}
+
+DEFUNSH (VTYSH_IPSECAGENT,
+		ipsec_sa_proposal,
+		ipsec_sa_proposal_cmd,
+		"ipsec proposal <1-99>",
+		"Configure IPsec SA proposal\n"
+		"IPsec SA proposal\n"
+		"Proposal number\n")
+{
+	vty->node = IPSEC_SA_PROPOSAL_NODE;
+	return CMD_SUCCESS;
+}
+
+DEFUNSH (VTYSH_IPSECAGENT,
+		ike_peer,
+		ike_peer_cmd,
+		"ike peer WORD",
+		"Configure IKE peer\n"
+		"IKE peer configuration\n"
+		"Peer name\n")
+{
+	vty->node = IKE_PEER_NODE;
+	return CMD_SUCCESS;
+}
+
+DEFUNSH (VTYSH_IPSECAGENT,
+		peer_child,
+		peer_child_cmd,
+		"peer child WORD",
+		"Configure IKE child\n"
+		"IKE child configuration\n"
+		"Child name\n")
+{
+	vty->node = IKE_CHILD_NODE;
+	return CMD_SUCCESS;
+}
+
 static void
 vtysh_install_default (enum node_type node)
 {
@@ -2604,6 +2716,11 @@ vtysh_init_vty (void)
   install_node (&keychain_node, NULL);
   install_node (&keychain_key_node, NULL);
   install_node (&isis_node, NULL);
+  install_node (&ike_shared_key_node, NULL);
+  install_node (&proposal_node, NULL);
+  install_node (&ipsec_proposal_node, NULL);
+  install_node (&ike_peer_node, NULL);
+  install_node (&ike_child_node, NULL);
   install_node (&vty_node, NULL);
 
   vtysh_install_default (VIEW_NODE);
@@ -2630,6 +2747,11 @@ vtysh_init_vty (void)
   vtysh_install_default (ISIS_NODE);
   vtysh_install_default (KEYCHAIN_NODE);
   vtysh_install_default (KEYCHAIN_KEY_NODE);
+  vtysh_install_default (IKE_SHARED_KEY_NODE);
+  vtysh_install_default (IKE_SA_PROPOSAL_NODE);
+  vtysh_install_default (IPSEC_SA_PROPOSAL_NODE);
+  vtysh_install_default (IKE_PEER_NODE);
+  vtysh_install_default (IKE_CHILD_NODE);
   vtysh_install_default (VTY_NODE);
 
   install_element (VIEW_NODE, &vtysh_enable_cmd);
@@ -2873,4 +2995,28 @@ vtysh_init_vty (void)
   install_element (CONFIG_NODE, &vtysh_enable_password_text_cmd);
   install_element (CONFIG_NODE, &no_vtysh_enable_password_cmd);
 
+  install_element (CONFIG_NODE, &ike_shared_key_cmd);
+  install_element (IKE_SHARED_KEY_NODE, &vtysh_end_all_cmd);
+  install_element (IKE_SHARED_KEY_NODE, &vtysh_exit_ipsecagent_cmd);
+  install_element (IKE_SHARED_KEY_NODE, &vtysh_quit_ipsecagent_cmd);
+
+  install_element (CONFIG_NODE, &ike_sa_proposal_cmd);
+  install_element (IKE_SA_PROPOSAL_NODE, &vtysh_end_all_cmd);
+  install_element (IKE_SA_PROPOSAL_NODE, &vtysh_exit_ipsecagent_cmd);
+  install_element (IKE_SA_PROPOSAL_NODE, &vtysh_quit_ipsecagent_cmd);
+
+  install_element (CONFIG_NODE, &ipsec_sa_proposal_cmd);
+  install_element (IPSEC_SA_PROPOSAL_NODE, &vtysh_end_all_cmd);
+  install_element (IPSEC_SA_PROPOSAL_NODE, &vtysh_exit_ipsecagent_cmd);
+  install_element (IPSEC_SA_PROPOSAL_NODE, &vtysh_quit_ipsecagent_cmd);
+
+  install_element (CONFIG_NODE, &ike_peer_cmd);
+  install_element (IKE_PEER_NODE, &vtysh_end_all_cmd);
+  install_element (IKE_PEER_NODE, &vtysh_exit_ipsecagent_cmd);
+  install_element (IKE_PEER_NODE, &vtysh_quit_ipsecagent_cmd);
+  install_element (IKE_PEER_NODE, &peer_child_cmd);
+
+  install_element (IKE_CHILD_NODE, &vtysh_end_all_cmd);
+  install_element (IKE_CHILD_NODE, &vtysh_exit_ipsecagent_cmd);
+  install_element (IKE_CHILD_NODE, &vtysh_quit_ipsecagent_cmd);
 }

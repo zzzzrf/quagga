@@ -2570,6 +2570,9 @@ node_parent ( enum node_type node )
     case LINK_PARAMS_NODE:
       ret = INTERFACE_NODE;
       break;
+    case IKE_CHILD_NODE:
+      ret = IKE_PEER_NODE;
+      break;
     default:
       ret = CONFIG_NODE;
       break;
@@ -2927,7 +2930,14 @@ DEFUN (config_exit,
     case RMAP_NODE:
     case PIM_NODE:
     case VTY_NODE:
+	case IKE_SHARED_KEY_NODE:
+	case IKE_SA_PROPOSAL_NODE:
+	case IPSEC_SA_PROPOSAL_NODE:
+	case IKE_PEER_NODE:
       vty->node = CONFIG_NODE;
+      break;
+    case IKE_CHILD_NODE:
+      vty->node = IKE_PEER_NODE;
       break;
     case BGP_IPV4_NODE:
     case BGP_IPV4M_NODE:
@@ -2995,6 +3005,11 @@ DEFUN (config_end,
     case PIM_NODE:
     case VTY_NODE:
     case LINK_PARAMS_NODE:
+	case IKE_SHARED_KEY_NODE:
+	case IKE_SA_PROPOSAL_NODE:
+	case IPSEC_SA_PROPOSAL_NODE:
+	case IKE_PEER_NODE:
+	case IKE_CHILD_NODE:
       vty_config_unlock (vty);
       vty->node = ENABLE_NODE;
       break;

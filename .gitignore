@@ -43,3 +43,6 @@ cscope.*
 *.pb.h
 *.pb-c.h
 *.pb-c.c
+build_vtysh/
+test-driver
+.cache/

@@ -54,6 +54,7 @@ const char *zlog_proto_names[] =
   "PIM",
   "MASC",
   "NHRP",
+  "IPSECAGENT",
   NULL,
 };
 
@@ -433,16 +434,16 @@ zlog_signal(int signo, const char *action
 			);
 
   s = buf;
-  if (!thread_current)
+  if (!quagga_thread_current)
     s = str_append (LOC, "no thread information available\n");
   else
     {
       s = str_append (LOC, "in thread ");
-      s = str_append (LOC, thread_current->funcname);
+      s = str_append (LOC, quagga_thread_current->funcname);
       s = str_append (LOC, " scheduled from ");
-      s = str_append (LOC, thread_current->schedfrom);
+      s = str_append (LOC, quagga_thread_current->schedfrom);
       s = str_append (LOC, ":");
-      s = num_append (LOC, thread_current->schedfrom_line);
+      s = num_append (LOC, quagga_thread_current->schedfrom_line);
       s = str_append (LOC, "\n");
     }
 
@@ -646,10 +647,10 @@ PLOG_FUNC(plog_debug, LOG_DEBUG)
 
 void zlog_thread_info (int log_level)
 {
-  if (thread_current)
+  if (quagga_thread_current)
     zlog(NULL, log_level, "Current thread function %s, scheduled from "
-	 "file %s, line %u", thread_current->funcname,
-	 thread_current->schedfrom, thread_current->schedfrom_line);
+	 "file %s, line %u", quagga_thread_current->funcname,
+	 quagga_thread_current->schedfrom, quagga_thread_current->schedfrom_line);
   else
     zlog(NULL, log_level, "Current thread not known/applicable");
 }

@@ -69,6 +69,11 @@ $ignore{'"who"'} = "ignore";
 $ignore{'"terminal monitor"'} = "ignore";
 $ignore{'"terminal no monitor"'} = "ignore";
 $ignore{'"show history"'} = "ignore";
+$ignore{'"ike-shared-key WORD"'} = "ignore";
+$ignore{'"ike proposal <1-99>"'} = "ignore";
+$ignore{'"ipsec proposal <1-99>"'} = "ignore";
+$ignore{'"ike peer WORD"'} = "ignore";
+$ignore{'"peer child WORD"'} = "ignore";
 
 my $cli_stomp = 0;
 
@@ -137,6 +142,9 @@ foreach (@ARGV) {
         }
         elsif ($file =~ /lib\/vty\.c$/) {
            $protocol = "VTYSH_ALL";
+        }
+        elsif ($file =~ /ipsecAgent\//) {
+           $protocol = "VTYSH_IPSECAGENT";
         }
 	else {
            ($protocol) = ($file =~ /^.*\/([a-z0-9]+)\/[a-zA-Z0-9_\-]+\.c$/);
